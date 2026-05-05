@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Desserts Shop</title>
+  </head>
+
+  <body class="min-h-screen w-full bg-red-50">
+    <div class="w-full flex p-10 gap-5">
+      <div class="w-[70%]">
+        <h1 class="text-yellow-950 font-bold text-6xl pb-10">Desserts</h1>
+        <div id="products" class="grid grid-cols-3 gap-5"></div>
+      </div>
+      <div class="w-[30%]">
+        <div class="bg-white rounded-lg p-5">
+          <h2 id="cart-title" class="text-2xl font-bold text-orange-600">
+            Your Cart (0)
+          </h2>
+
+          <div
+            id="empty-cart"
+            class="flex flex-col items-center justify-center h-60"
+          >
+            <p class="text-yellow-900">Your added items will appear here</p>
+          </div>
+
+          <div id="cart-items" class="hidden mt-4 space-y-2"></div>
+
+          <div
+            id="cart-total-box"
+            class="hidden border-t mt-4 pt-4 flex justify-between font-bold text-xl"
+          >
+            <span>Total:</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const productsContainer = document.getElementById("products");
+      const cartTitle = document.getElementById("cart-title");
+      const cartItems = document.getElementById("cart-items");
+      const cartTotal = document.getElementById("cart-total");
+      const emptyCart = document.getElementById("empty-cart");
+      const totalBox = document.getElementById("cart-total-box");
+
+      let cart = [];
+
+      async function loadProducts() {
+        const res = await fetch("./data.json");
+        const data = await res.json();
+
+        renderProducts(data);
+      }
+
+      function renderProducts(products) {
+        productsContainer.innerHTML = "";
+
+        products.forEach((product) => {
+          const div = document.createElement("div");
+          div.className =
+            "bg-white p-4 rounded shadow flex flex-col gap-3 relative";
+
+          div.innerHTML = `
+            <img src="${product.image.desktop}" class="rounded-lg">
+            
+            <button class="bg-white border border-orange-700 p-2 rounded-3xl w-40 absolute bottom-24 left-1/2 -translate-x-1/2">
+              Add to Cart
+            </button>
+
+            <div>
+              <p class="text-yellow-900">${product.category}</p>
+              <h4 class="text-yellow-950 text-xl font-medium">${product.name}</h4>
+              <h4 class="text-orange-600 font-bold">$${product.price}</h4>
+            </div>
+          `;
+
+          const btn = div.querySelector("button");
+
+          btn.addEventListener("click", () => {
+            addToCart(product);
+          });
+
+          productsContainer.appendChild(div);
+        });
+      }
+
+      function addToCart(product) {
+        cart.push(product);
+        renderCart();
+      }
+
+      function renderCart() {
+        cartTitle.innerText = `Your Cart (${cart.length})`;
+
+        if (cart.length === 0) {
+          emptyCart.classList.remove("hidden");
+          cartItems.classList.add("hidden");
+          totalBox.classList.add("hidden");
+          return;
+        }
+
+        emptyCart.classList.add("hidden");
+        cartItems.classList.remove("hidden");
+        totalBox.classList.remove("hidden");
+
+        cartItems.innerHTML = "";
+
+        let total = 0;
+
+        cart.forEach((item) => {
+          total += item.price;
+
+          const div = document.createElement("div");
+          div.className = "flex justify-between text-yellow-900";
+
+          div.innerHTML = `
+            <span>${item.name}</span>
+            <span>$${item.price}</span>
+          `;
+
+          cartItems.appendChild(div);
+        });
+
+        cartTotal.innerText = "$" + total.toFixed(2);
+      }
+
+      loadProducts();
+    </script>
+  </body>
+</html>
